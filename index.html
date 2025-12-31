@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sunshine Lots - iPhone Optimized</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { 
+            --gold: linear-gradient(145deg, #bf953f 0%, #fcf6ba 45%, #b38728 55%, #fbf5b7 100%); 
+            --gold-glow: rgba(191, 149, 63, 0.9);
+        }
+        
+        body {
+            background-color: #000; background-image: radial-gradient(circle, #222 0%, #000 100%);
+            font-family: 'Garamond', serif; 
+            display: flex; flex-direction: column; align-items: center; 
+            /* Fixed: Centered grouping instead of spacing apart */
+            justify-content: center; gap: 30px; 
+            height: 100vh; margin: 0;
+            padding: env(safe-area-inset-top) 15px env(safe-area-inset-bottom) 15px;
+            box-sizing: border-box; color: #fcf6ba; overflow: hidden;
+        }
+
+        .brand-header { 
+            text-transform: uppercase; letter-spacing: 6px; 
+            font-size: clamp(1.4rem, 6vw, 2.2rem); /* Increased size */
+            background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            font-weight: 900; filter: drop-shadow(0 0 10px var(--gold-glow));
+            margin-bottom: 10px;
+        }
+
+        /* --- THE REEL CHAMBER (Enlarged) --- */
+        .machine-wrap { 
+            padding: 12px; background: #111; border-radius: 35px; 
+            border: 2.5px solid #222; box-shadow: 0 30px 60px rgba(0,0,0,1);
+            width: 100%; max-width: 350px; /* Wider for iPhone */
+        }
+
+        .ornate-border { background: var(--gold); padding: 4px; border-radius: 28px; position: relative; }
+
+        .reels-container { 
+            display: flex; gap: 5px; background: #000; 
+            padding: 0 8px; border-radius: 22px; 
+            height: 150px; /* Increased from 120px */
+            overflow: hidden;
+            box-shadow: inset 0 55px 40px -20px #000, 
+                        inset 0 -55px 40px -20px #000;
+            position: relative;
+        }
+
+        .reel-column { flex: 1; display: flex; flex-direction: column; background: transparent; }
+
+        .symbol { 
+            height: 150px; /* Matched to container height */
+            display: flex; align-items: center; justify-content: center; 
+            flex-shrink: 0; position: relative;
+        }
+
+        .fruit-icon { 
+            font-size: 65px; /* Increased from 50px */
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.9)) drop-shadow(0 0 8px var(--gold-glow));
+        }
+
+        .jackpot-label { 
+            background: linear-gradient(135deg, #1a1a1a, #000);
+            color: #fcf6ba; padding: 15px 12px; border: 2px solid #bf953f; 
+            font-size: 11px; font-weight: 900; border-radius: 12px; text-align: center;
+            box-shadow: 0 15px 25px rgba(0,0,0,1), 0 0 15px var(--gold-glow);
+            text-shadow: 0 0 5px #bf953f; line-height: 1.2;
+            position: relative; overflow: hidden;
+        }
+
+        #spin-btn { 
+            width: 90px; height: 90px; /* Larger hit target for thumbs */
+            border-radius: 50%; border: 4px solid #bf953f; 
+            background: radial-gradient(circle at 30% 30%, #333, #000); 
+            color: #fcf6ba; font-weight: bold; cursor: pointer; text-transform: uppercase;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.8); transition: 0.1s;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+        #spin-btn:active { transform: scale(0.92); }
+
+        /* --- CONTACT OVERLAY --- */
+        .overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.98); z-index: 99999; 
+            padding: env(safe-area-inset-top) 15px env(safe-area-inset-bottom) 15px;
+            box-sizing: border-box; overflow-y: auto;
+        }
+        .vip-scroll-content { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; }
+        .vip-container { width: 100%; max-width: 320px; text-align: center; opacity: 0; transform: translateY(30px); transition: 0.6s ease-out; }
+        .overlay.active .vip-container { opacity: 1; transform: translateY(0); }
+        .vip-title { font-size: 26px; letter-spacing: 4px; margin-bottom: 10px; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+        .vip-plate { display: block; text-decoration: none; background: var(--gold); padding: 1.5px; border-radius: 18px; box-shadow: 0 0 35px var(--gold-glow); }
+        .plate-inner { background: #000; border-radius: 17px; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; }
+        .vip-code-text { font-size: 32px; font-weight: 900; letter-spacing: 6px; color: #fff; text-shadow: 0 0 10px #bf953f; margin-bottom: 15px; }
+        .close-btn { margin-top: 35px; background: none; border: 1px solid #444; color: #888; padding: 12px 30px; cursor: pointer; border-radius: 8px; font-size: 11px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div class="brand-header">Sunshine Lots</div>
+    
+    <div class="machine-wrap">
+        <div class="ornate-border">
+            <div class="reels-container">
+                <div id="reel1" class="reel-column"></div>
+                <div id="reel2" class="reel-column"></div>
+                <div id="reel3" class="reel-column"></div>
+            </div>
+        </div>
+    </div>
+
+    <button id="spin-btn">Spin</button>
+
+    <div id="resultOverlay" class="overlay">
+        <div class="vip-scroll-content">
+            <div class="vip-container">
+                <div class="vip-title">CONGRATULATIONS</div>
+                <p style="color:#fff; font-size:15px; margin-bottom:25px; opacity:0.8;">Priority Access Unlocked</p>
+                <a href="https://sunshinelots.com" target="_blank" class="vip-plate">
+                    <div class="plate-inner">
+                        <small style="color:#bf953f; letter-spacing:2px; font-weight:bold; font-size:10px; margin-bottom:10px;">VIP IDENTIFIER</small>
+                        <div class="vip-code-text">VIPACCESS</div>
+                        <div style="font-size: 12px; color: #fff; opacity: 0.8; border-top: 1px solid rgba(191,149,63,0.3); padding-top: 15px; line-height: 1.5; font-style: italic;">
+                            Include this code when adding your contact information on our website.
+                        </div>
+                        <div style="margin-top: 15px; color: #bf953f; font-weight: 900; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;">Open Website Portal</div>
+                    </div>
+                </a>
+                <button class="close-btn" onclick="resetGame()">Return to Reels</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTick() {
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        const LOGO_HTML = '<div class="jackpot-label">SUNSHINE<br>LOTS LLC</div>';
+        const FRUITS = ['🍇', '🍊', '🍋', '🍓', '🍒', '🍍', '🍉'];
+        const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+        const SYMBOL_HEIGHT = 150; // Updated to match CSS
+        const STRIP_COUNT = 40; 
+        let currentSequence = 0;
+
+        function buildReels() {
+            reels.forEach(reel => {
+                reel.innerHTML = '';
+                for (let i = 0; i < STRIP_COUNT; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'symbol';
+                    div.innerHTML = `<div class="fruit-icon">${FRUITS[Math.floor(Math.random() * FRUITS.length)]}</div>`;
+                    reel.appendChild(div);
+                }
+            });
+        }
+        buildReels();
+
+        document.getElementById('spin-btn').addEventListener('click', function() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            currentSequence++;
+            this.disabled = true;
+
+            reels.forEach((reel, i) => {
+                reel.style.transition = 'none';
+                reel.style.transform = `translateY(-${(STRIP_COUNT - 1) * SYMBOL_HEIGHT}px)`;
+                
+                let shouldBeLogo = false;
+                if (currentSequence === 1 && i === 0) shouldBeLogo = true;
+                if (currentSequence === 2 && i < 2) shouldBeLogo = true;
+                if (currentSequence === 3) shouldBeLogo = true;
+
+                if (shouldBeLogo) reel.firstElementChild.innerHTML = LOGO_HTML;
+                else reel.firstElementChild.innerHTML = `<div class="fruit-icon">${FRUITS[Math.floor(Math.random() * FRUITS.length)]}</div>`;
+
+                setTimeout(() => {
+                    const duration = 2.2 + (i * 0.7);
+                    reel.style.transition = `transform ${duration}s cubic-bezier(0.2, 0, 0, 1)`;
+                    reel.style.transform = `translateY(0px)`;
+                    
+                    let ticks = 0;
+                    let interval = setInterval(() => {
+                        playTick(); ticks++;
+                        if (ticks > duration * 7) clearInterval(interval);
+                    }, 140);
+                }, 50);
+            });
+
+            setTimeout(() => {
+                if (currentSequence === 3) {
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#bf953f', '#ffffff'] });
+                    setTimeout(() => {
+                        const overlay = document.getElementById('resultOverlay');
+                        overlay.style.display = 'block';
+                        setTimeout(() => overlay.classList.add('active'), 50);
+                    }, 1000);
+                    currentSequence = 0;
+                }
+                document.getElementById('spin-btn').disabled = false;
+            }, 4500);
+        });
+
+        function resetGame() {
+            const overlay = document.getElementById('resultOverlay');
+            overlay.classList.remove('active');
+            setTimeout(() => { overlay.style.display = 'none'; }, 400);
+        }
+    </script>
+</body>
+</html>
